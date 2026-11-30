@@ -392,10 +392,12 @@ async function createRoom(attempt = 0) {
   const code = randomCode();
   const p = new Peer(PEER_PREFIX + code, PEER_OPTS);
   p.on('open', () => {
-    peer = p; H.code = code; H.msg = ''; keepAwake();
+    peer = p; H.code = code; H.msg = ''; H.online = true; keepAwake();
+    clearInterval(H.hb); H.hb = setInterval(() => { if (p.disconnected && !p.destroyed) keepOnline(p); }, 4000);
     loadQR().then(() => { if (H && H.phase === 'lobby') drawQR(); }).catch(() => {});
     render();
   });
+  p.on('disconnected', () => { if (H) { H.online = false; updOnline(); } keepOnline(p); });
   p.on('connection', conn => {
     conn.on('data', m => hostMsg(conn, m));
     conn.on('close', () => hostLeft(conn));
@@ -406,6 +408,13 @@ async function createRoom(attempt = 0) {
     if (!H.code) { toast('Connexion impossible (' + e.type + ')'); H = { phase: 'setup' }; render(); }
   });
 }
+
+function keepOnline(p) {
+  if (!p || p.destroyed || !p.disconnected) return;
+  try { p.reconnect(); } catch (e) {}
+  setTimeout(() => { if (H && p === peer) { H.online = !p.disconnected; updOnline(); } }, 1500);
+}
+function updOnline() { const el = $('#onl'); if (el && H) { el.textContent = H.online ? '🟢 Salle en ligne' : '🔴 Salle hors ligne, reconnexion…'; } }
 
 function drawQR() {
   const el = $('#qr'); if (!el || !window.qrcode || !H.code) return;
@@ -565,7 +574,7 @@ function hostAgain() {
   bcastLobby(); render(); loadQR().then(drawQR).catch(() => {});
 }
 function closeRoom() {
-  if (H) { clearInterval(H.timer); bcast({ t: 'closed' }); }
+  if (H) { clearInterval(H.timer); clearInterval(H.hb); bcast({ t: 'closed' }); }
   stopAudio(); try { if (peer) peer.destroy(); } catch (e) {}
   peer = null; H = null; ROLE = null; render();
 }
@@ -680,6 +689,7 @@ function hLobby() {
       <p class="sub">Ouvre le jeu sur ton téléphone, touche « Rejoindre » et saisis le code :</p>
       <div class="bigcode">${H.code}</div>
       <p class="sub" style="margin-top:6px">${esc(location.host + location.pathname)}</p>
+      <p class="sub" id="onl">${H.online === false ? '🔴 Salle hors ligne, reconnexion…' : '🟢 Salle en ligne'}</p>
     </div>
     <div style="text-align:center"><img id="qr" class="qr" alt="" style="display:none"></div>
   </div>
@@ -883,7 +893,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = '8D45F8D742C2';
+const BUILD = 'EAF20606EA5F';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
@@ -892,7 +902,7 @@ async function checkUpdate() {
     if (m && m[1] !== BUILD && !location.search.includes(m[1]) && !ROLE) location.replace(location.pathname + '?v=' + m[1]);
   } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (!ROLE) checkUpdate(); keepAwake(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (peer && H) keepOnline(peer); if (!ROLE) checkUpdate(); keepAwake(); } });
 checkUpdate();
 
 // lien « ?join=CODE » (QR code) : on ouvre directement l'écran « Rejoindre »
