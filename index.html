@@ -183,7 +183,10 @@ let H = null;             // état de l'animateur
 let C = null;             // état du joueur
 let peer = null, pool = [], allTracks = [], used = new Set();
 const PEER_PREFIX = 'qm-';
-const PEER_OPTS = {};
+const PEER_OPTS = { config: { iceServers: [
+  { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
+  { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+] } };
 
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
@@ -577,20 +580,22 @@ async function guestJoin() {
   render();
   try { await loadPeer(); } catch (e) { C.phase = 'join'; render(); return toast('Connexion impossible : ' + e.message); }
   try { if (peer) peer.destroy(); } catch (e) {}
+  const me = C;
+  const fail = txt => { if (C !== me || me.phase !== 'connecting') return; try { peer.destroy(); } catch (e) {} me.phase = 'join'; render(); toast(txt); };
+  const step = t => { me.step = t; const el = $('#cstep'); if (el) el.textContent = t; };
+  step('Contact du serveur…');
   const p = peer = new Peer(PEER_OPTS);
+  const t1 = setTimeout(() => fail('Serveur de connexion injoignable : réessaie dans un instant'), 15000);
   p.on('open', () => {
-    const conn = C.conn = p.connect(PEER_PREFIX + code, { reliable: true });
-    conn.on('open', () => send(conn, { t: 'join', name }));
+    clearTimeout(t1); step('Recherche de la salle ' + code + '…');
+    const conn = me.conn = p.connect(PEER_PREFIX + code, { reliable: true });
+    const t2 = setTimeout(() => fail('Pas de réponse de la salle (réseau différent ou code erroné ?)'), 25000);
+    conn.on('open', () => { clearTimeout(t2); step('Connecté, inscription…'); send(conn, { t: 'join', name }); });
     conn.on('data', guestMsg);
-    conn.on('close', () => { if (C && C.phase !== 'join' && C.phase !== 'closed') { C.phase = 'lost'; render(); } });
-    conn.on('error', () => {});
-    setTimeout(() => { if (C && C.phase === 'connecting') { C.phase = 'join'; render(); toast('Salle introuvable : vérifie le code'); } }, 12000);
+    conn.on('close', () => { if (C === me && me.phase !== 'join' && me.phase !== 'closed') { me.phase = 'lost'; render(); } });
+    conn.on('error', () => fail('Erreur de connexion avec la salle'));
   });
-  p.on('error', e => {
-    if (!C) return;
-    C.phase = 'join'; render();
-    toast(e.type === 'peer-unavailable' ? 'Salle introuvable : vérifie le code' : 'Connexion impossible (' + e.type + ')');
-  });
+  p.on('error', e => fail(e.type === 'peer-unavailable' ? 'Salle introuvable : vérifie le code' : 'Connexion impossible (' + e.type + ')'));
   keepAwake();
 }
 
@@ -791,7 +796,7 @@ function renderGuest() {
     <button class="big ghost" data-a="home" style="margin-top:8px">Retour</button>`;
   }
   const head = `<p class="sub">${esc(c.name)} · salle ${esc(c.code)}</p>`;
-  if (c.phase === 'connecting') return app.innerHTML = `<div class="now"><div class="spin"></div><p>Connexion…</p></div>`;
+  if (c.phase === 'connecting') return app.innerHTML = `<div class="now"><div class="spin"></div><p>Connexion…</p><p class="sub" id="cstep">${esc(c.step || '')}</p></div>`;
   if (c.phase === 'lost') return app.innerHTML = `${head}<div class="panel now"><div class="note">📡</div><p>Connexion perdue</p></div><button class="big" data-a="gjoin2">Se reconnecter</button><button class="big ghost" data-a="home" style="margin-top:8px">Quitter</button>`;
   if (c.phase === 'closed') return app.innerHTML = `${head}<div class="panel now"><div class="note">👋</div><p>La partie est terminée.</p></div><button class="big" data-a="home">Retour</button>`;
   if (c.phase === 'lobby') return app.innerHTML = `${head}<div class="panel now"><div class="note">✅</div><p><b>Tu es connecté !</b><br>Attends que l'animateur lance la partie.</p></div>
@@ -878,7 +883,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = '0ADEBE56444F';
+const BUILD = '8D45F8D742C2';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
