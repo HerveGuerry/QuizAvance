@@ -144,7 +144,7 @@ body.tv .row .big{margin-top:0}
 main{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(60px,env(safe-area-inset-bottom))}
 #hb{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:36px;height:36px;padding:0;border-radius:50%;background:var(--card2);font-weight:800;font-size:18px;opacity:.85}
 body.tv #hb{display:none}
-#help{display:none;position:fixed;inset:0;z-index:40;background:#0f0f17f2;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+#help{display:none;position:fixed;inset:0;z-index:40;background:#0f0f17;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
 #help .in{max-width:560px;margin:0 auto}
 #help h3{margin:18px 0 6px;font-size:16px;color:var(--acc2)}
 #help p,#help li{color:var(--txt);font-size:15px;margin:4px 0}
@@ -920,7 +920,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = 'AF0FAE28418B';
+const BUILD = '5EDDA500D109';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
