@@ -167,13 +167,13 @@ body.tv .mask{font-size:calc(var(--u)*7)}
 <div id="toast"></div>
 <button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
 <div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Avancé</b> : l'animateur a son téléphone recopié sur la TV, et chaque joueur répond sur son propre téléphone.</p>
-<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li><b>L'animateur peut jouer aussi</b> : coche « Je joue aussi » dans les réglages. Il répond sur son téléphone dans un cadre en pointillés, avec des touches qui ne montrent rien sur la TV (lettres A B C D, année saisie sous forme de ● ● ● ●). Garde simplement ton écran hors de vue des autres.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
+<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li><b>L'animateur peut jouer aussi</b> : coche « Je joue aussi » dans les réglages. Il répond sur son téléphone dans un cadre en pointillés, avec des touches qui ne montrent rien sur la TV (lettres A B C D, année saisie sous forme de ● ● ● ●). Garde simplement ton écran hors de vue des autres.</li><li><b>Joueur à distance :</b> à l'écran « Rejoindre », coche « 🔊 Jouer le son sur mon téléphone » : l'extrait se joue alors sur son téléphone (avec un petit décalage). Un bouton « Relancer le son » est disponible si le son ne démarre pas. Les joueurs dans la pièce laissent décoché et écoutent la TV.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
 <h3>Contrainte réseau</h3><p>Pour l'instant, tous les joueurs doivent être sur le <b>même Wi-Fi</b> que l'animateur (ou sur le partage de connexion d'un téléphone). En 4G ou sur un autre réseau, la connexion peut échouer.</p>
 <h3>Le déroulement et le hasard</h3><ul><li>Tout le monde répond <b>en même temps</b> à la même chanson, dans le temps réglé.</li><li>Le jeu de chaque chanson est tiré <b>au hasard</b> parmi les jeux cochés par l'animateur, jamais deux fois le même d'affilée (si plusieurs sont cochés). Un seul jeu coché = toujours le même.</li><li>La <b>frise</b> est <b>commune</b> : une seule frise pour tous, qui s'agrandit à chaque chanson. Elle démarre avec une carte déjà posée.</li><li>La manche se termine dès que tous ont répondu, ou quand le temps est écoulé.</li></ul>
 <h3>Points</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><table><tr><td>Frise (bien placé)</td><td>1 pt</td></tr><tr><td>⚡ Le plus rapide à bonne réponse</td><td>+1 pt</td></tr></table><p>Le bonus de rapidité n'existe que s'il y a au moins 2 joueurs.</p><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons de l'animateur</h3><ul><li><b>Réécouter</b>, <b>Autre titre</b> (change de chanson pour tout le monde), <b>Révéler</b> (arrête la manche tout de suite).</li><li>Garde l'écran allumé : si l'animateur quitte l'appli ou se met en veille, la salle peut se couper.</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
-const VERSION = 'v8';
+const VERSION = 'v9';
 const $ = s => document.querySelector(s);
 const A = $('#a');
 const app = $('#app');
@@ -553,7 +553,7 @@ function pickGame(prev) {
 const roundMsg = () => ({
   t: 'round', round: H.round, total: H.total, game: H.game, label: GAMES[H.game].label, pts: GAMES[H.game].pts,
   q: GAMES[H.game].q, choices: H.cur.choices || null,
-  slots: H.game === 'frise' ? H.shared.map(c => ({ year: c.year, title: c.title, artist: c.artist })) : null,
+  preview: H.cur.preview, dur: S.dur, slots: H.game === 'frise' ? H.shared.map(c => ({ year: c.year, title: c.title, artist: c.artist })) : null,
   left: Math.max(0, S.dur - (Date.now() - H.t0) / 1000)
 });
 
@@ -636,8 +636,10 @@ async function guestJoin() {
   const code = ($('#jc').value || '').trim().toUpperCase(), name = ($('#jn').value || '').trim();
   if (code.length !== 4) return toast('Le code a 4 lettres');
   if (!name) return toast('Entre ton prénom');
-  store.set('qm_join', { code, name });
-  C = { phase: 'connecting', code, name };
+  const sound = !!($('#js') && $('#js').checked);
+  store.set('qm_join', { code, name, sound });
+  C = { phase: 'connecting', code, name, sound };
+  if (sound) unlockAudio();
   render();
   try { await loadPeer(); } catch (e) { C.phase = 'join'; render(); return toast('Connexion impossible : ' + e.message); }
   try { if (peer) peer.destroy(); } catch (e) {}
@@ -665,12 +667,20 @@ function guestMsg(m) {
   if (m.t === 'err') { C.phase = 'join'; render(); toast(m.msg); try { peer.destroy(); } catch (e) {} }
   else if (m.t === 'welcome') { C.phase = 'lobby'; C.players = C.players || []; render(); }
   else if (m.t === 'lobby') { C.players = m.players; if (C.phase === 'lobby' || C.phase === 'end' || C.phase === 'result' || C.phase === 'wait') { if (C.phase !== 'lobby' && C.R) C.phase = 'lobby'; } render(); }
-  else if (m.t === 'wait') { C.phase = 'prep'; C.msg = m.msg; render(); }
-  else if (m.t === 'round') { C.R = m; C.phase = 'answer'; C.deadline = Date.now() + m.left * 1000; render(); clearInterval(C.tm); C.tm = setInterval(gTick, 250); }
+  else if (m.t === 'wait') { if (C.sound) A.pause(); C.phase = 'prep'; C.msg = m.msg; render(); }
+  else if (m.t === 'replay') { if (C.sound) { A.currentTime = 0; const p = A.play(); if (p && p.catch) p.catch(() => {}); } }
+  else if (m.t === 'round') { C.R = m; C.phase = 'answer'; C.deadline = Date.now() + m.left * 1000; gSound(m); render(); clearInterval(C.tm); C.tm = setInterval(gTick, 250); }
   else if (m.t === 'ack') { if (C.phase === 'answer') { C.phase = 'wait'; render(); } }
-  else if (m.t === 'result') { clearInterval(C.tm); C.res = m; C.phase = 'result'; render(); try { navigator.vibrate && navigator.vibrate(m.you.ok ? 60 : [30, 40, 30]); } catch (e) {} }
-  else if (m.t === 'end') { clearInterval(C.tm); C.end = m; C.phase = 'end'; render(); }
+  else if (m.t === 'result') { if (C.sound) A.pause(); clearInterval(C.tm); C.res = m; C.phase = 'result'; render(); try { navigator.vibrate && navigator.vibrate(m.you.ok ? 60 : [30, 40, 30]); } catch (e) {} }
+  else if (m.t === 'end') { if (C.sound) A.pause(); clearInterval(C.tm); C.end = m; C.phase = 'end'; render(); }
   else if (m.t === 'closed') { clearInterval(C.tm); C.phase = 'closed'; render(); }
+}
+function gSound(m) {
+  if (!C.sound || !m.preview) return;
+  const el = Math.min(29, Math.max(0, m.dur - m.left));
+  if (!A.src.endsWith(m.preview)) A.src = m.preview;
+  const go = () => { try { A.currentTime = el > 1.5 ? el : 0; } catch (e) {} const p = A.play(); if (p && p.catch) p.catch(() => toast('Touche « 🔊 Relancer le son »')); };
+  if (A.readyState >= 1) go(); else A.addEventListener('loadedmetadata', go, { once: true });
 }
 function gTick() {
   const left = Math.max(0, (C.deadline - Date.now()) / 1000);
@@ -860,6 +870,7 @@ function renderGuest() {
     <p class="sub">Saisis le code affiché sur la TV.</p>
     <h2>Code</h2><input type="text" id="jc" maxlength="4" autocapitalize="characters" autocomplete="off" style="width:100%;font-size:32px;text-align:center;letter-spacing:.3em;text-transform:uppercase" value="${esc((qs || sv.code || '').toUpperCase().slice(0, 4))}">
     <h2>Ton prénom</h2><input type="text" id="jn" maxlength="16" autocomplete="off" style="width:100%" value="${esc(sv.name || '')}">
+    <label class="chip ${sv.sound ? 'on' : ''}" style="display:block;margin-top:14px;border-radius:14px"><input type="checkbox" id="js" ${sv.sound ? 'checked' : ''} onchange="this.parentNode.classList.toggle('on',this.checked)"> 🔊 Jouer le son sur mon téléphone <span class="sub" style="font-size:12px;display:block">Pour jouer à distance, sans la TV. Si tu es dans la pièce, laisse décoché.</span></label>
     <button class="big" data-a="gjoin">Rejoindre</button>
     <button class="big ghost" data-a="home" style="margin-top:8px">Retour</button>`;
   }
@@ -886,7 +897,7 @@ function renderGuest() {
       ui = h;
     } else ui = `<input type="text" class="yr" id="yr" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année" autocomplete="off"><button class="big" data-a="gguess">Valider</button>`;
     return app.innerHTML = `${head}<p class="sub">Chanson ${R.round} / ${R.total} · ${esc(R.label)} · ${R.pts} pt${plural(R.pts)}</p>
-      <div class="panel" style="text-align:center"><div style="font-size:34px;font-weight:800" id="gcd">${Math.ceil(R.left)} s</div></div>
+      <div class="panel" style="text-align:center"><div style="font-size:34px;font-weight:800" id="gcd">${Math.ceil(R.left)} s</div>${c.sound ? '<button class="sm ghost" style="margin-top:8px" data-a="gsnd">🔊 Relancer le son</button>' : ''}</div>
       <h2>${esc(R.q)}</h2>${ui}`;
   }
   if (c.phase === 'result') {
@@ -932,7 +943,7 @@ const actions = {
   hok: () => { const v = parseInt(H.yr, 10); if (!v || v < 1900 || v > 2100) return toast('Entre une année (ex. 1985)'); hostAnswer(v); },
   backSetup: () => { closeRoom(); ROLE = 'host'; H = { phase: 'setup' }; render(); },
   launch: hostLaunch,
-  replay: () => { if (H && H.cur) { A.currentTime = 0; const p = A.play(); if (p && p.catch) p.catch(() => {}); } },
+  replay: () => { if (H && H.cur) { if (H.phase === 'play') bcast({ t: 'replay' }); A.currentTime = 0; const p = A.play(); if (p && p.catch) p.catch(() => {}); } },
   skipSong: async () => {
     stopAudio(); toast('Nouveau titre…');
     try { const t = await drawTrack(); prepare(t, H.game); H.cur = t; H.answers = {}; H.yr = ''; H.t0 = Date.now(); render(); playSong(); bcast(roundMsg()); } catch (e) { toast(e.message); }
@@ -943,6 +954,7 @@ const actions = {
   closeRoom,
   gjoin: guestJoin,
   gjoin2: () => { actions.joinScreen(); setTimeout(guestJoin, 0); },
+  gsnd: () => { A.currentTime = 0; const p = A.play(); if (p && p.catch) p.catch(() => {}); },
   gans: d => gSend(+d.v),
   gguess: () => { const v = parseInt(($('#yr') || {}).value, 10); if (!v || v < 1900 || v > 2100) return toast('Entre une année (ex. 1985)'); gSend(v); }
 };
@@ -965,7 +977,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = 'D0C767DFDAE3';
+const BUILD = '68A21BDDE989';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
