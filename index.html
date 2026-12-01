@@ -167,13 +167,13 @@ body.tv .mask{font-size:calc(var(--u)*7)}
 <div id="toast"></div>
 <button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
 <div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Avancé</b> : l'animateur a son téléphone recopié sur la TV, et chaque joueur répond sur son propre téléphone.</p>
-<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li><b>L'animateur peut jouer aussi</b> : coche « Je joue aussi » dans les réglages. Il répond sur son téléphone dans un cadre en pointillés, avec des touches qui ne montrent rien sur la TV (lettres A B C D, année saisie sous forme de ● ● ● ●). Garde simplement ton écran hors de vue des autres.</li><li><b>Joueur à distance :</b> à l'écran « Rejoindre », coche « 🔊 Jouer le son sur mon téléphone » : l'extrait se joue alors sur son téléphone (avec un petit décalage). Un bouton « Relancer le son » est disponible si le son ne démarre pas. Les joueurs dans la pièce laissent décoché et écoutent la TV.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
+<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li><b>L'animateur peut jouer aussi</b> : coche « Je joue aussi » dans les réglages. Il répond sur son téléphone dans un cadre en pointillés, avec des touches qui ne montrent rien sur la TV (lettres A B C D, année saisie sous forme de ● ● ● ●). Garde simplement ton écran hors de vue des autres.</li><li><b>Joueur à distance :</b> à l'écran « Rejoindre », coche « 🔊 Jouer le son sur mon téléphone » : l'extrait se joue alors sur son téléphone (avec un petit décalage). Un bouton « Relancer le son » est disponible si le son ne démarre pas. Les joueurs dans la pièce laissent décoché et écoutent la TV.</li><li>Coche « Affichage TV » seulement si tu recopies l'écran sur une télé : il agrandit tout. Sinon, l'écran garde une taille normale.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
 <h3>Réseau</h3><p>Les joueurs peuvent être sur le <b>même Wi-Fi</b> que l'animateur ou en <b>4G</b> (à distance). Si deux Wi-Fi différents sont en jeu (par exemple deux box), la connexion peut échouer : mets le joueur sur le même Wi-Fi, ou coupe son Wi-Fi pour passer en 4G.</p>
 <h3>Le déroulement et le hasard</h3><ul><li>Tout le monde répond <b>en même temps</b> à la même chanson, dans le temps réglé.</li><li>Le jeu de chaque chanson est tiré <b>au hasard</b> parmi les jeux cochés par l'animateur, jamais deux fois le même d'affilée (si plusieurs sont cochés). Un seul jeu coché = toujours le même.</li><li>La <b>frise</b> est <b>commune</b> : une seule frise pour tous, qui s'agrandit à chaque chanson. Elle démarre avec une carte déjà posée.</li><li>La manche se termine dès que tous ont répondu, ou quand le temps est écoulé.</li></ul>
 <h3>Points</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><table><tr><td>Frise (bien placé)</td><td>1 pt</td></tr><tr><td>⚡ Le plus rapide à bonne réponse</td><td>+1 pt</td></tr></table><p>Le bonus de rapidité n'existe que s'il y a au moins 2 joueurs.</p><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons de l'animateur</h3><ul><li><b>Réécouter</b>, <b>Autre titre</b> (change de chanson pour tout le monde), <b>Révéler</b> (arrête la manche tout de suite).</li><li>Garde l'écran allumé : si l'animateur quitte l'appli ou se met en veille, la salle peut se couper.</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
-const VERSION = 'v10';
+const VERSION = 'v11';
 const $ = s => document.querySelector(s);
 const A = $('#a');
 const app = $('#app');
@@ -193,9 +193,9 @@ const LANGS = [
   ["Italien","italiano",["IT","SM"]],
   ["Allemand","deutsch",["DE","AT","CH"]]
 ];
-const DECADES = [["60s",1960,"années 60"],["70s",1970,"années 70"],["80s",1980,"années 80"],["90s",1990,"années 90"],["2000s",2000,"années 2000"],["2010s",2010,"années 2010"],["2020s",2020,"hits 2020"]];
+const DECADES = [["Avant 1960",1900,"années 50 chansons classiques"],["60s",1960,"années 60"],["70s",1970,"années 70"],["80s",1980,"années 80"],["90s",1990,"années 90"],["2000s",2000,"années 2000"],["2010s",2010,"années 2010"],["2020s",2020,"hits 2020"]];
 const DEC_ALL = [1950,1960,1970,1980,1990,2000,2010,2020];
-const decLabel = d => d >= 2000 ? d + 's' : String(d).slice(2) + 's';
+const decLabel = d => d >= 2000 ? d + 's' : d < 1960 ? 'Avant 1960' : String(d).slice(2) + 's';
 const decadeOf = y => Math.min(2020, Math.max(1950, Math.floor(y / 10) * 10));
 
 // Tous les joueurs répondent en même temps à la même chanson
@@ -210,7 +210,7 @@ const GAMES = {
 };
 const TOL = { y4: 4, y2: 2, y0: 0 };
 
-let S = { hostPlays: false, hostName: '', games: ['frise', 'artist', 'title', 'decade', 'y4'], rounds: 10, dur: 20, style: [], lang: [], dec: [], custom: '' };
+let S = { tv: false, hostPlays: false, hostName: '', games: ['frise', 'artist', 'title', 'decade', 'y4'], rounds: 10, dur: 20, style: [], lang: [], dec: [], custom: '' };
 let ROLE = null;          // 'host' (animateur, recopié sur la TV) ou 'guest' (joueur)
 let H = null;             // état de l'animateur
 let C = null;             // état du joueur
@@ -360,7 +360,7 @@ async function drawTrack() {
         year = +d.release_date.slice(0, 4);
       }
       if (!year || year < 1900) continue;
-      if (S.dec.length && !S.dec.some(i => year >= DECADES[i][1] && year < DECADES[i][1] + 10)) continue;
+      if (S.dec.length && !S.dec.some(i => year >= DECADES[i][1] && year < (DECADES[i][1] === 1900 ? 1960 : DECADES[i][1] + 10))) continue;
       const key = (d.title_short || d.title).toLowerCase() + '|' + d.artist.name.toLowerCase();
       if (used.has(key)) continue;
       used.add(key);
@@ -696,7 +696,7 @@ function gSend(v) {
 
 /* ================= RENDU ================= */
 function render() {
-  document.body.classList.toggle('tv', !!(ROLE === 'host' && H && H.phase !== 'setup'));
+  document.body.classList.toggle('tv', !!(ROLE === 'host' && H && H.phase !== 'setup' && S.tv));
   if (!ROLE) return renderHome();
   if (ROLE === 'host') {
     if (!H || H.phase === 'setup') return renderHostSetup();
@@ -738,6 +738,9 @@ function renderHostSetup() {
   <input type="text" id="cu" style="width:100%" placeholder="Lien/ID de playlist Deezer, ou mots-clés" value="${esc(S.custom)}">
   <h2>Temps pour répondre</h2><div class="chips">${numChips('dur', [10, 15, 20, 30], ' s')}</div>
   <h2>Nombre de chansons</h2><div class="chips">${numChips('rounds', [5, 8, 10, 15, 20], '')}</div>
+  <h2>Affichage</h2>
+  <div class="chips"><button class="chip ${S.tv ? 'on' : ''}" data-a="tv">🖥 Affichage TV (gros écran, pour la recopie d'écran)</button></div>
+  <p class="sub" style="margin-top:6px;font-size:13px">Sans cette option, l'écran de l'animateur reste à la taille normale d'un téléphone.</p>
   <h2>Toi, l'animateur</h2>
   <div class="chips"><button class="chip ${S.hostPlays ? 'on' : ''}" data-a="hp">🎮 Je joue aussi</button></div>
   ${S.hostPlays ? `<input type="text" id="hn" maxlength="16" style="width:100%;margin-top:8px" placeholder="Ton prénom" value="${esc(S.hostName)}"><p class="sub" style="margin-top:6px;font-size:13px">Tu répondras sur ce téléphone avec des touches qui ne montrent rien sur la TV.</p>` : ''}
@@ -929,6 +932,7 @@ const actions = {
   set: d => { S[d.k] = +d.v; render(); },
   tog: d => { const a = S[d.k], v = +d.v, i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); render(); },
   tgame: d => { const i = S.games.indexOf(d.v); i >= 0 ? S.games.splice(i, 1) : S.games.push(d.v); render(); },
+  tv: () => { S.tv = !S.tv; render(); },
   hp: () => { S.hostPlays = !S.hostPlays; if (S.hostPlays && !S.hostName) S.hostName = (store.get('qm_host') || ''); render(); },
   createRoom: () => {
     if (!S.games.length) return toast('Coche au moins un jeu');
@@ -979,7 +983,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = '4AEE3B686ACB';
+const BUILD = '6959F296EC10';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
