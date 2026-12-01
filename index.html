@@ -142,14 +142,30 @@ body.tv .pl{font-size:calc(var(--u)*4);padding:calc(var(--u)*1) calc(var(--u)*2.
 body.tv .rrows .score{font-size:calc(var(--u)*4)}
 body.tv .row .big{margin-top:0}
 main{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(60px,env(safe-area-inset-bottom))}
+#hb{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;width:36px;height:36px;padding:0;border-radius:50%;background:var(--card2);font-weight:800;font-size:18px;opacity:.85}
+body.tv #hb{display:none}
+#help{display:none;position:fixed;inset:0;z-index:40;background:#0f0f17f2;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px 40px}
+#help .in{max-width:560px;margin:0 auto}
+#help h3{margin:18px 0 6px;font-size:16px;color:var(--acc2)}
+#help p,#help li{color:var(--txt);font-size:15px;margin:4px 0}
+#help ul{padding-left:20px;margin:4px 0}
+#help table{width:100%;border-collapse:collapse;font-size:15px}
+#help td{padding:5px 0;border-bottom:1px solid #2a2a40}
+#help td:last-child{text-align:right;color:var(--acc2);font-weight:700}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <div id="toast"></div>
+<button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
+<div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Avancé</b> : l'animateur a son téléphone recopié sur la TV, et chaque joueur répond sur son propre téléphone.</p>
+<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
+<h3>Contrainte réseau</h3><p>Pour l'instant, tous les joueurs doivent être sur le <b>même Wi-Fi</b> que l'animateur (ou sur le partage de connexion d'un téléphone). En 4G ou sur un autre réseau, la connexion peut échouer.</p>
+<h3>Le déroulement et le hasard</h3><ul><li>Tout le monde répond <b>en même temps</b> à la même chanson, dans le temps réglé.</li><li>Le jeu de chaque chanson est tiré <b>au hasard</b> parmi les jeux cochés par l'animateur, jamais deux fois le même d'affilée (si plusieurs sont cochés). Un seul jeu coché = toujours le même.</li><li>La <b>frise</b> est <b>commune</b> : une seule frise pour tous, qui s'agrandit à chaque chanson. Elle démarre avec une carte déjà posée.</li><li>La manche se termine dès que tous ont répondu, ou quand le temps est écoulé.</li></ul>
+<h3>Points</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><table><tr><td>Frise (bien placé)</td><td>1 pt</td></tr><tr><td>⚡ Le plus rapide à bonne réponse</td><td>+1 pt</td></tr></table><p>Le bonus de rapidité n'existe que s'il y a au moins 2 joueurs.</p><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons de l'animateur</h3><ul><li><b>Réécouter</b>, <b>Autre titre</b> (change de chanson pour tout le monde), <b>Révéler</b> (arrête la manche tout de suite).</li><li>Garde l'écran allumé : si l'animateur quitte l'appli ou se met en veille, la salle peut se couper.</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
-const VERSION = 'v6';
+const VERSION = 'v7';
 const $ = s => document.querySelector(s);
 const A = $('#a');
 const app = $('#app');
@@ -904,7 +920,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = '683C740A95E9';
+const BUILD = 'AF0FAE28418B';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
