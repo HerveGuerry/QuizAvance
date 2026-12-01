@@ -168,12 +168,12 @@ body.tv .mask{font-size:calc(var(--u)*7)}
 <button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
 <div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Avancé</b> : l'animateur a son téléphone recopié sur la TV, et chaque joueur répond sur son propre téléphone.</p>
 <h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li><b>L'animateur peut jouer aussi</b> : coche « Je joue aussi » dans les réglages. Il répond sur son téléphone dans un cadre en pointillés, avec des touches qui ne montrent rien sur la TV (lettres A B C D, année saisie sous forme de ● ● ● ●). Garde simplement ton écran hors de vue des autres.</li><li><b>Joueur à distance :</b> à l'écran « Rejoindre », coche « 🔊 Jouer le son sur mon téléphone » : l'extrait se joue alors sur son téléphone (avec un petit décalage). Un bouton « Relancer le son » est disponible si le son ne démarre pas. Les joueurs dans la pièce laissent décoché et écoutent la TV.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
-<h3>Contrainte réseau</h3><p>Pour l'instant, tous les joueurs doivent être sur le <b>même Wi-Fi</b> que l'animateur (ou sur le partage de connexion d'un téléphone). En 4G ou sur un autre réseau, la connexion peut échouer.</p>
+<h3>Réseau</h3><p>Les joueurs peuvent être sur le <b>même Wi-Fi</b> que l'animateur ou en <b>4G</b> (à distance). Si deux Wi-Fi différents sont en jeu (par exemple deux box), la connexion peut échouer : mets le joueur sur le même Wi-Fi, ou coupe son Wi-Fi pour passer en 4G.</p>
 <h3>Le déroulement et le hasard</h3><ul><li>Tout le monde répond <b>en même temps</b> à la même chanson, dans le temps réglé.</li><li>Le jeu de chaque chanson est tiré <b>au hasard</b> parmi les jeux cochés par l'animateur, jamais deux fois le même d'affilée (si plusieurs sont cochés). Un seul jeu coché = toujours le même.</li><li>La <b>frise</b> est <b>commune</b> : une seule frise pour tous, qui s'agrandit à chaque chanson. Elle démarre avec une carte déjà posée.</li><li>La manche se termine dès que tous ont répondu, ou quand le temps est écoulé.</li></ul>
 <h3>Points</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><table><tr><td>Frise (bien placé)</td><td>1 pt</td></tr><tr><td>⚡ Le plus rapide à bonne réponse</td><td>+1 pt</td></tr></table><p>Le bonus de rapidité n'existe que s'il y a au moins 2 joueurs.</p><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons de l'animateur</h3><ul><li><b>Réécouter</b>, <b>Autre titre</b> (change de chanson pour tout le monde), <b>Révéler</b> (arrête la manche tout de suite).</li><li>Garde l'écran allumé : si l'animateur quitte l'appli ou se met en veille, la salle peut se couper.</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
-const VERSION = 'v9';
+const VERSION = 'v10';
 const $ = s => document.querySelector(s);
 const A = $('#a');
 const app = $('#app');
@@ -656,7 +656,9 @@ async function guestJoin() {
     conn.on('open', () => { clearTimeout(t2); step('Connecté, inscription…'); send(conn, { t: 'join', name }); });
     conn.on('data', guestMsg);
     conn.on('close', () => { if (C === me && me.phase !== 'join' && me.phase !== 'closed') { me.phase = 'lost'; render(); } });
-    conn.on('error', () => fail('Erreur de connexion avec la salle'));
+    conn.on('error', e => fail('Erreur de connexion avec la salle (' + ((e && (e.type || e.message)) || '?') + ')'));
+    try { conn.peerConnection && 0; } catch (x) {}
+    const pc = conn.peerConnection; if (pc) pc.addEventListener('iceconnectionstatechange', () => { if (pc.iceConnectionState === 'failed') fail('Liaison directe impossible entre les deux téléphones (réseau)'); });
   });
   p.on('error', e => fail(e.type === 'peer-unavailable' ? 'Salle introuvable : vérifie le code' : 'Connexion impossible (' + e.type + ')'));
   keepAwake();
@@ -717,7 +719,7 @@ function renderHome() {
   <button class="big" data-a="hostSetup">📺 Animer une partie</button>
   <p class="sub" style="margin:6px 4px 14px;font-size:13px">Ton téléphone est recopié sur la TV. Les autres rejoignent avec un code.</p>
   <button class="big ghost" data-a="joinScreen">📱 Rejoindre une partie</button>
-  <p class="sub" style="margin-top:18px;font-size:14px;text-align:center">📶 Pour l'instant, tous les joueurs doivent être sur le même Wi-Fi que l'animateur.</p>
+  <p class="sub" style="margin-top:18px;font-size:14px;text-align:center">📶 Si la connexion échoue, mets le joueur sur le même Wi-Fi que l'animateur, ou coupe son Wi-Fi pour passer en 4G.</p>
   <p class="sub" style="text-align:center;margin-top:10px;font-size:12px">Version ${VERSION}</p>`;
 }
 
@@ -977,7 +979,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = '68A21BDDE989';
+const BUILD = '4AEE3B686ACB';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
