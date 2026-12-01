@@ -152,6 +152,14 @@ body.tv #hb{display:none}
 #help table{width:100%;border-collapse:collapse;font-size:15px}
 #help td{padding:5px 0;border-bottom:1px solid #2a2a40}
 #help td:last-child{text-align:right;color:var(--acc2);font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:8px auto 0}
+.kp button{font-size:22px;padding:14px}
+.mask{font-size:34px;text-align:center;letter-spacing:.3em;min-height:1.4em}
+.mine{border:2px dashed var(--acc);border-radius:16px;padding:10px;margin-top:10px}
+.lt2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+body.tv .kp{max-width:calc(var(--u)*60)}
+body.tv .kp button{font-size:calc(var(--u)*5);padding:calc(var(--u)*1.4)}
+body.tv .mask{font-size:calc(var(--u)*7)}
 </style>
 </head>
 <body>
@@ -159,13 +167,13 @@ body.tv #hb{display:none}
 <div id="toast"></div>
 <button id="hb" aria-label="Aide" onclick="document.getElementById('help').style.display='block';document.getElementById('help').scrollTop=0">?</button>
 <div id="help"><div class="in"><h1>Aide</h1><p>Version <b>Avancé</b> : l'animateur a son téléphone recopié sur la TV, et chaque joueur répond sur son propre téléphone.</p>
-<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
+<h3>Mettre en route</h3><ul><li><b>Animateur :</b> « Animer une partie », choisis les réglages, « Créer la salle ». Un code de 4 lettres et un QR code s'affichent. Attends que « 🟢 Salle en ligne » apparaisse.</li><li><b>Joueurs :</b> ouvrent la même adresse, « Rejoindre », saisissent le code et leur prénom (ou scannent le QR code).</li><li>L'animateur lance la partie quand tout le monde est connecté. On ne peut pas rejoindre en cours de partie, mais un joueur déconnecté peut revenir avec le même prénom.</li><li><b>L'animateur peut jouer aussi</b> : coche « Je joue aussi » dans les réglages. Il répond sur son téléphone dans un cadre en pointillés, avec des touches qui ne montrent rien sur la TV (lettres A B C D, année saisie sous forme de ● ● ● ●). Garde simplement ton écran hors de vue des autres.</li><li>Jusqu'à 12 joueurs. Chaque salle est indépendante : deux parties peuvent se jouer en même temps ailleurs.</li></ul>
 <h3>Contrainte réseau</h3><p>Pour l'instant, tous les joueurs doivent être sur le <b>même Wi-Fi</b> que l'animateur (ou sur le partage de connexion d'un téléphone). En 4G ou sur un autre réseau, la connexion peut échouer.</p>
 <h3>Le déroulement et le hasard</h3><ul><li>Tout le monde répond <b>en même temps</b> à la même chanson, dans le temps réglé.</li><li>Le jeu de chaque chanson est tiré <b>au hasard</b> parmi les jeux cochés par l'animateur, jamais deux fois le même d'affilée (si plusieurs sont cochés). Un seul jeu coché = toujours le même.</li><li>La <b>frise</b> est <b>commune</b> : une seule frise pour tous, qui s'agrandit à chaque chanson. Elle démarre avec une carte déjà posée.</li><li>La manche se termine dès que tous ont répondu, ou quand le temps est écoulé.</li></ul>
 <h3>Points</h3><table><tr><td>Artiste</td><td>1 pt</td></tr><tr><td>Titre</td><td>1 pt</td></tr><tr><td>Décennie</td><td>1 pt</td></tr><tr><td>Année à 4 ans près</td><td>1 pt</td></tr><tr><td>Année à 2 ans près</td><td>2 pts</td></tr><tr><td>Année exacte</td><td>3 pts</td></tr></table><table><tr><td>Frise (bien placé)</td><td>1 pt</td></tr><tr><td>⚡ Le plus rapide à bonne réponse</td><td>+1 pt</td></tr></table><p>Le bonus de rapidité n'existe que s'il y a au moins 2 joueurs.</p><h3>Catégories</h3><ul><li>Choisis une ou plusieurs <b>décennies</b>, <b>styles</b> et <b>langues</b>. Rien de coché = tous les titres.</li><li>Tu peux aussi coller un lien ou un numéro de <b>playlist Deezer</b>, ou des mots-clés : cela remplace styles et langues.</li><li>L'année affichée est celle de la <b>première sortie</b> du titre (pas celle d'une compilation).</li></ul><h3>Boutons de l'animateur</h3><ul><li><b>Réécouter</b>, <b>Autre titre</b> (change de chanson pour tout le monde), <b>Révéler</b> (arrête la manche tout de suite).</li><li>Garde l'écran allumé : si l'animateur quitte l'appli ou se met en veille, la salle peut se couper.</li></ul><button class="big" onclick="document.getElementById('help').style.display='none'">Fermer</button></div></div>
 <audio id="a" preload="auto"></audio>
 <script>
-const VERSION = 'v7';
+const VERSION = 'v8';
 const $ = s => document.querySelector(s);
 const A = $('#a');
 const app = $('#app');
@@ -202,7 +210,7 @@ const GAMES = {
 };
 const TOL = { y4: 4, y2: 2, y0: 0 };
 
-let S = { games: ['frise', 'artist', 'title', 'decade', 'y4'], rounds: 10, dur: 20, style: [], lang: [], dec: [], custom: '' };
+let S = { hostPlays: false, hostName: '', games: ['frise', 'artist', 'title', 'decade', 'y4'], rounds: 10, dur: 20, style: [], lang: [], dec: [], custom: '' };
 let ROLE = null;          // 'host' (animateur, recopié sur la TV) ou 'guest' (joueur)
 let H = null;             // état de l'animateur
 let C = null;             // état du joueur
@@ -476,6 +484,25 @@ function hostMsg(conn, m) {
     updateWho(); checkAll();
   }
 }
+function hostAnswer(v) {
+  if (!H || H.phase !== 'play' || !H.me || H.answers[H.me]) return;
+  H.answers[H.me] = { value: v, t: Date.now() - H.t0 }; H.yr = '';
+  render(); checkAll();
+}
+function hMine() {
+  if (!H.me) return '';
+  if (H.answers[H.me]) return `<div class="mine"><p class="sub" style="text-align:center;margin:6px 0">✓ Ta réponse est enregistrée</p></div>`;
+  const g = H.game, c = H.cur;
+  let ui = '';
+  if (g === 'artist' || g === 'title') ui = `<div class="lt2">${c.choices.map((v, i) => `<button class="opt" style="text-align:center;margin:0" data-a="hans" data-v="${i}"><b class="ltr" style="margin:0">${'ABCD'[i]}</b></button>`).join('')}</div>`;
+  else if (g === 'decade') ui = `<div class="grid2">${DEC_ALL.map(d => `<button class="opt" data-a="hans" data-v="${d}">${decLabel(d)}</button>`).join('')}</div>`;
+  else if (g === 'frise') {
+    const tl = H.shared; let h = '';
+    for (let i = 0; i <= tl.length; i++) { const prev = tl[i - 1], nx = tl[i]; h += `<button class="slot" data-a="hans" data-v="${i}">${!prev ? 'Avant ' + nx.year : !nx ? 'Après ' + prev.year : prev.year + ' – ' + nx.year}</button>`; }
+    ui = `<div class="tl">${h}</div>`;
+  } else ui = `<div class="mask">${(H.yr || '').replace(/./g, '● ') || '&nbsp;'}</div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-a="hdig" data-v="${n}">${n}</button>`).join('')}<button data-a="hdel">⌫</button><button data-a="hdig" data-v="0">0</button><button data-a="hok">✓</button></div>`;
+  return `<div class="mine"><p class="sub" style="margin:0 0 4px;text-align:center">🙈 ${esc(H.me)}, ta réponse privée (la TV ne la montre pas)</p>${ui}</div>`;
+}
 function hostLeft(conn) {
   if (!H || !conn._name) return;
   const p = H.players[conn._name];
@@ -538,7 +565,7 @@ async function nextRound() {
     let t = H.next ? await H.next : null; H.next = null;
     if (!t) t = await drawTrack();
     prepare(t, H.game);
-    H.cur = t; H.answers = {}; H.results = null; H.t0 = Date.now(); H.phase = 'play';
+    H.cur = t; H.answers = {}; H.yr = ''; H.results = null; H.t0 = Date.now(); H.phase = 'play';
     render(); playSong();
     bcast(roundMsg());
     H.timer = setInterval(hTick, 200);
@@ -699,6 +726,9 @@ function renderHostSetup() {
   <input type="text" id="cu" style="width:100%" placeholder="Lien/ID de playlist Deezer, ou mots-clés" value="${esc(S.custom)}">
   <h2>Temps pour répondre</h2><div class="chips">${numChips('dur', [10, 15, 20, 30], ' s')}</div>
   <h2>Nombre de chansons</h2><div class="chips">${numChips('rounds', [5, 8, 10, 15, 20], '')}</div>
+  <h2>Toi, l'animateur</h2>
+  <div class="chips"><button class="chip ${S.hostPlays ? 'on' : ''}" data-a="hp">🎮 Je joue aussi</button></div>
+  ${S.hostPlays ? `<input type="text" id="hn" maxlength="16" style="width:100%;margin-top:8px" placeholder="Ton prénom" value="${esc(S.hostName)}"><p class="sub" style="margin-top:6px;font-size:13px">Tu répondras sur ce téléphone avec des touches qui ne montrent rien sur la TV.</p>` : ''}
   <button class="big" data-a="createRoom">Créer la salle</button>
   <button class="big ghost" data-a="home" style="margin-top:8px">Retour</button>`;
 }
@@ -750,7 +780,8 @@ function hPlay() {
     </div>
     <div>
       <h2>${esc(GAMES[g].q)}</h2>
-      ${hChoicesView()}
+      ${H.me && !H.answers[H.me] && g === 'decade' ? '' : hChoicesView()}
+      ${hMine()}
       <p class="sub" id="cnt" style="margin-top:10px">${n} / ${ps.length} ont répondu</p>
       <div id="who">${whoHtml()}</div>
     </div>
@@ -885,13 +916,26 @@ const actions = {
   set: d => { S[d.k] = +d.v; render(); },
   tog: d => { const a = S[d.k], v = +d.v, i = a.indexOf(v); i >= 0 ? a.splice(i, 1) : a.push(v); render(); },
   tgame: d => { const i = S.games.indexOf(d.v); i >= 0 ? S.games.splice(i, 1) : S.games.push(d.v); render(); },
-  createRoom: () => { if (!S.games.length) return toast('Coche au moins un jeu'); H = { phase: 'lobby', players: {}, log: [], shared: [] }; createRoom(); },
+  hp: () => { S.hostPlays = !S.hostPlays; if (S.hostPlays && !S.hostName) S.hostName = (store.get('qm_host') || ''); render(); },
+  createRoom: () => {
+    if (!S.games.length) return toast('Coche au moins un jeu');
+    const me = S.hostPlays ? S.hostName.trim().replace(/\s+/g, ' ').slice(0, 16) : '';
+    if (S.hostPlays && !me) return toast('Entre ton prénom');
+    if (me) store.set('qm_host', me);
+    H = { phase: 'lobby', players: {}, log: [], shared: [], me };
+    if (me) H.players[me] = { name: me, score: 0, connected: true, local: true };
+    createRoom();
+  },
+  hans: d => hostAnswer(+d.v),
+  hdig: d => { H.yr = ((H.yr || '') + d.v).slice(0, 4); render(); },
+  hdel: () => { H.yr = (H.yr || '').slice(0, -1); render(); },
+  hok: () => { const v = parseInt(H.yr, 10); if (!v || v < 1900 || v > 2100) return toast('Entre une année (ex. 1985)'); hostAnswer(v); },
   backSetup: () => { closeRoom(); ROLE = 'host'; H = { phase: 'setup' }; render(); },
   launch: hostLaunch,
   replay: () => { if (H && H.cur) { A.currentTime = 0; const p = A.play(); if (p && p.catch) p.catch(() => {}); } },
   skipSong: async () => {
     stopAudio(); toast('Nouveau titre…');
-    try { const t = await drawTrack(); prepare(t, H.game); H.cur = t; H.answers = {}; H.t0 = Date.now(); render(); playSong(); bcast(roundMsg()); } catch (e) { toast(e.message); }
+    try { const t = await drawTrack(); prepare(t, H.game); H.cur = t; H.answers = {}; H.yr = ''; H.t0 = Date.now(); render(); playSong(); bcast(roundMsg()); } catch (e) { toast(e.message); }
   },
   revealNow: reveal,
   hnext: () => { if (H.round >= H.total) endGame(); else nextRound(); },
@@ -909,6 +953,7 @@ app.addEventListener('click', e => {
 });
 app.addEventListener('input', e => {
   if (e.target.id === 'cu') S.custom = e.target.value;
+  if (e.target.id === 'hn') S.hostName = e.target.value;
   if (e.target.id === 'jc') e.target.value = e.target.value.toUpperCase();
 });
 app.addEventListener('keydown', e => {
@@ -920,7 +965,7 @@ app.addEventListener('keydown', e => {
 /* ---------- Mise à jour automatique ----------
    publier.bat remplace BUILD par l'empreinte du fichier. Au lancement, on compare avec la
    version en ligne et on recharge si elle a changé (jamais pendant une partie). */
-const BUILD = '5EDDA500D109';
+const BUILD = 'D0C767DFDAE3';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
