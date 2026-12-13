@@ -836,10 +836,10 @@ async function guestJoin() {
   C = { phase: 'connecting', code, name, sound };
   if (sound) unlockAudio();
   render();
-  try { await loadPeer(); } catch (e) { C.phase = 'join'; render(); return toast('Connexion impossible : ' + e.message); }
+  try { await loadPeer(); } catch (e) { logFail(C, 'chargement PeerJS impossible : ' + (e.message || e)); C.phase = 'join'; render(); return toast('Connexion impossible : ' + e.message); }
   try { if (peer) peer.destroy(); } catch (e) {}
   const me = C;
-  const fail = txt => { if (C !== me || me.phase !== 'connecting') return; try { peer.destroy(); } catch (e) {} me.phase = 'join'; render(); toast(txt); };
+  const fail = txt => { if (C !== me || me.phase !== 'connecting') return; logFail(me, txt); try { peer.destroy(); } catch (e) {} me.phase = 'join'; render(); toast(txt); };
   const step = t => { me.step = t; const el = $('#cstep'); if (el) el.textContent = t; };
   step('Contact du serveur…');
   const p = peer = new Peer(PEER_OPTS);
@@ -1257,6 +1257,15 @@ async function logEvt(o) {
   } catch (e) {}
 }
 
+function devInfo() {
+  const ua = navigator.userAgent || '';
+  const os = (ua.match(/(?:iPhone OS|CPU OS|Android) [\d._]+/) || [''])[0].replace(/_/g, '.');
+  const br = /CriOS/.test(ua) ? 'Chrome' : /FxiOS/.test(ua) ? 'Firefox' : /EdgiOS|EdgA/.test(ua) ? 'Edge' : /Safari/.test(ua) ? 'Safari' : 'autre';
+  const cn = navigator.connection ? (navigator.connection.type || navigator.connection.effectiveType || '') : '';
+  return [os || 'OS ?', br, cn].filter(Boolean).join(' / ');
+}
+function logFail(me, txt) { logEvt({ event: 'échec connexion', name: me.name || '', room: me.code || '', players: txt + ' | étape : ' + (me.step || '?') + ' | ' + devInfo() }); }
+
 /* ---------- Corrections d'année (feuille Google, onglet « Corrections ») ---------- */
 let FIXES = {};
 try { FIXES = JSON.parse(localStorage.getItem('hm_fixes') || '{}') || {}; } catch (e) {}
@@ -1279,7 +1288,7 @@ function fixBox(v) {
   return `<div class="row" style="margin-top:8px"><input type="text" id="fy" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année correcte (facultatif)" autocomplete="off" value="${v || ''}"><button class="ghost" data-a="savefix">💾 Enregistrer</button></div>`;
 }
 
-const BUILD = 'B6267B322D81';
+const BUILD = 'EB1ED18BB181';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
