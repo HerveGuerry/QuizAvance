@@ -235,6 +235,8 @@ let peer = null, pool = [], allTracks = [], used = new Set();
 const PEER_PREFIX = 'qm-';
 const PEER_OPTS = { config: { iceServers: [
   { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' },
+  { urls: 'stun:stun.relay.metered.ca:80' },
+  { urls: ['turn:global.relay.metered.ca:80', 'turn:global.relay.metered.ca:80?transport=tcp', 'turn:global.relay.metered.ca:443', 'turns:global.relay.metered.ca:443?transport=tcp'], username: '456480e8fe66b9fa54bcf50a', credential: 'qlxnx6Aie0O1dXHN' },
   { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
 ] } };
 
@@ -1288,7 +1290,7 @@ function fixBox(v) {
   return `<div class="row" style="margin-top:8px"><input type="text" id="fy" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Année correcte (facultatif)" autocomplete="off" value="${v || ''}"><button class="ghost" data-a="savefix">💾 Enregistrer</button></div>`;
 }
 
-const BUILD = 'EB1ED18BB181';
+const BUILD = 'F1599D093AAB';
 async function checkUpdate() {
   if (BUILD === 'dev') return;
   try {
